@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Girlfriend's Day!</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            image-rendering: pixelated;
+        }
+
+        body {
+            background-color: #2b1e3a; /* Dark pastel purple background */
+            font-family: 'Press Start 2P', cursive;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow: hidden;
+            position: relative;
+            color: #3c2a4d;
+        }
+
+        #pixel-canvas, #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+        }
+
+        #pixel-canvas { z-index: 1; }
+        #confetti-canvas { z-index: 3; }
+
+        .card-wrapper {
+            position: relative;
+            z-index: 2;
+            max-width: 480px;
+            width: 100%;
+        }
+
+        .cat-ears {
+            display: flex;
+            justify-content: space-between;
+            padding: 0 40px;
+            margin-bottom: -6px;
+        }
+
+        .cat-ear {
+            width: 40px;
+            height: 30px;
+            background: #ffc6ff;
+            border: 4px solid #bdb2ff;
+            border-bottom: none;
+            clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+        }
+
+        .card {
+            background: #fbf8cc; /* Soft cream/pastel */
+            border: 6px solid #bdb2ff;
+            box-shadow: 
+                0 0 0 6px #3c2a4d,
+                0 12px 0 6px rgba(0, 0, 0, 0.3);
+            padding: 30px 20px;
+            text-align: center;
+            position: relative;
+        }
+
+        .pixel-title {
+            color: #702670;
+            font-size: 0.95rem;
+            line-height: 1.8;
+            margin-bottom: 25px;
+            text-shadow: 2px 2px #e7c6ff;
+        }
+
+        p {
+            font-size: 0.65rem;
+            line-height: 1.8;
+            margin-bottom: 20px;
+            color: #3c2a4d;
+        }
+
+        input[type="text"] {
+            width: 85%;
+            padding: 12px;
+            border: 4px solid #bdb2ff;
+            background: #fff;
+            font-family: 'Press Start 2P', cursive;
+            font-size: 0.7rem;
+            text-align: center;
+            margin-bottom: 20px;
+            color: #702670;
+            outline: none;
+            box-shadow: inset 4px 4px 0 #e7c6ff;
+        }
+
+        .btn {
+            background: #ffc6ff;
+            color: #3c2a4d;
+            border: 4px solid #3c2a4d;
+            padding: 12px 20px;
+            font-family: 'Press Start 2P', cursive;
+            font-size: 0.65rem;
+            cursor: pointer;
+            box-shadow: 0 6px 0 #bdb2ff, 0 6px 0 4px #3c2a4d;
+            transition: transform 0.1s ease, box-shadow 0.1s ease;
+            display: inline-block;
+        }
+
+        .btn:hover {
+            background: #ffadad;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 0 #bdb2ff, 0 8px 0 4px #3c2a4d;
+        }
+
+        .btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #bdb2ff, 0 2px 0 4px #3c2a4d;
+        }
+
+        /* Gifts Container with Cats */
+        .gift-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .gift-card-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* SVG Pixel Cat on top of each box */
+        .box-cat {
+            width: 32px;
+            height: 24px;
+            margin-bottom: -4px;
+            z-index: 1;
+            image-rendering: pixelated;
+        }
+
+        .gift-btn {
+            background: #a0c4ff;
+            color: #3c2a4d;
+            border: 3px solid #3c2a4d;
+            padding: 10px 12px;
+            font-family: 'Press Start 2P', cursive;
+            font-size: 0.55rem;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #bdb2ff, 0 4px 0 3px #3c2a4d;
+        }
+
+        .gift-btn:hover {
+            background: #caffbf;
+        }
+
+        .gift-btn.opened {
+            background: #ffc6ff;
+            color: #3c2a4d;
+            box-shadow: 0 4px 0 #e7c6ff, 0 4px 0 3px #3c2a4d;
+        }
+
+        .display-area {
+            min-height: 180px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 15px 0;
+            background: #ffffff;
+            border: 4px solid #e7c6ff;
+            padding: 15px;
+            box-shadow: inset 4px 4px 0 #fbf8cc;
+        }
+
+        .gift-img {
+            max-width: 120px;
+            max-height: 120px;
+            image-rendering: pixelated;
+        }
+
+        .gift-caption {
+            margin-top: 15px;
+            color: #702670;
+            font-size: 0.6rem;
+            line-height: 1.6;
+        }
+
+        .final-message {
+            color: #702670;
+            font-size: 0.65rem;
+            line-height: 2;
+        }
+
+        .music-btn {
+            position: fixed;
+            top: 15px;
+            right: 15px;
+            z-index: 10;
+            background: #ffc6ff;
+            border: 3px solid #3c2a4d;
+            font-family: 'Press Start 2P', cursive;
+            font-size: 0.55rem;
+            padding: 8px;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #bdb2ff;
+            color: #3c2a4d;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+
+    <button id="musicToggle" class="music-btn" onclick="toggleMusic()">🎵 BGM: OFF</button>
+    <canvas id="pixel-canvas"></canvas>
+    <canvas id="confetti-canvas"></canvas>
+
+    <div class="card-wrapper">
+        <div class="cat-ears">
+            <div class="cat-ear"></div>
+            <div class="cat-ear"></div>
+        </div>
+        
+        <div class="card">
+            <!-- Step 0: Tip Screen -->
+            <div id="step-0">
+                <p>💡 <strong>TIP:</strong><br><br>Screen record if you want to post this to your story! 🐾🎈</p>
+                <button class="btn" onclick="goToStep(1)">NEXT ➔</button>
+            </div>
+
+            <!-- Step 1: Name Input -->
+            <div id="step-1" class="hidden">
+                <form onsubmit="event.preventDefault(); submitName();">
+                    <p>Enter your name, my cute kitty 💕</p>
+                    <input type="text" id="nameInput" placeholder="Name..." autocomplete="off">
+                    <br>
+                    <button type="submit" class="btn">CONTINUE ✨</button>
+                </form>
+            </div>
+
+            <!-- Step 2: Interactive Gifts -->
+            <div id="step-2" class="hidden">
+                <div class="pixel-title" id="greetingHeader">Happy Girlfriend's Day!</div>
+                
+                <div class="gift-buttons">
+                    <!-- Box 1 -->
+                    <div class="gift-card-container">
+                        <img class="box-cat" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='8' height='6' viewBox='0 0 8 6' shape-rendering='crispEdges'><path d='M1 0h1v1H1zM6 0h1v1H6zM0 1h8v4H0z' fill='%23ffc6ff'/><path d='M2 2h1v1H2zM5 2h1v1H5z' fill='%233c2a4d'/><path d='M3 3h2v1H3z' fill='%23ffadad'/></svg>" alt="Cat laying down">
+                        <button class="gift-btn" id="btn-1" onclick="openGift(1)">🐾 Box 1</button>
+                    </div>
+                    <!-- Box 2 -->
+                    <div class="gift-card-container">
+                        <img class="box-cat" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='8' height='6' viewBox='0 0 8 6' shape-rendering='crispEdges'><path d='M1 0h1v1H1zM6 0h1v1H6zM0 1h8v4H0z' fill='%23bdb2ff'/><path d='M2 2h1v1H2zM5 2h1v1H5z' fill='%233c2a4d'/><path d='M3 3h2v1H3z' fill='%23ffadad'/></svg>" alt="Cat laying down">
+                        <button class="gift-btn" id="btn-2" onclick="openGift(2)">🐾 Box 2</button>
+                    </div>
+                    <!-- Box 3 -->
+                    <div class="gift-card-container">
+                        <img class="box-cat" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='8' height='6' viewBox='0 0 8 6' shape-rendering='crispEdges'><path d='M1 0h1v1H1zM6 0h1v1H6zM0 1h8v4H0z' fill='%23a0c4ff'/><path d='M2 2h1v1H2zM5 2h1v1H5z' fill='%233c2a4d'/><path d='M3 3h2v1H3z' fill='%23ffadad'/></svg>" alt="Cat laying down">
+                        <button class="gift-btn" id="btn-3" onclick="openGift(3)">🐾 Box 3</button>
+                    </div>
+                </div>
+
+                <div class="display-area">
+                    <img id="giftImage" class="gift-img hidden" src="" alt="Gift reveal">
+                    <p id="giftText" class="gift-caption">Click a box to open!</p>
+                </div>
+
+                <button id="finalNextBtn" class="btn hidden" onclick="goToStep(3)" style="margin-top: 10px;">NEXT ➔</button>
+            </div>
+
+            <!-- Step 3: Final Love Letter -->
+            <div id="step-3" class="hidden">
+                <div class="pixel-title">Happy Girlfriend's Day! 🐱💖</div>
+                <p class="final-message">
+                    Thank you so much for coming into my life and making it brighter! You are the sweetest person ever. 
+                    <br><br>
+                    I love you so so much! 🐾✨🎈
+                </p>
+            </div>
+        </div>
+    </div>
+        <script>
+        // --- Web Audio Synth Sound Effects & Soft Romantic BGM ---
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        let audioCtx = null;
+        let isMusicPlaying = false;
+        let bgmTimer = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new AudioContext();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playClickSound() {
+            initAudio();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(440, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(659.25, audioCtx.currentTime + 0.12);
+            gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.12);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.12);
+        }
+
+        function playGiftSound() {
+            initAudio();
+            const now = audioCtx.currentTime;
+            const notes = [523.25, 659.25, 783.99, 1046.50];
+            notes.forEach((freq, index) => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, now + index * 0.1);
+                gain.gain.setValueAtTime(0.1, now + index * 0.1);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + index * 0.1 + 0.25);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now + index * 0.1);
+                osc.stop(now + index * 0.1 + 0.25);
+            });
+        }
+
+        function playPowerUpSound() {
+            initAudio();
+            const now = audioCtx.currentTime;
+            const notes = [392.00, 523.25, 659.25, 783.99, 1046.50];
+            notes.forEach((freq, index) => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, now + index * 0.09);
+                gain.gain.setValueAtTime(0.1, now + index * 0.09);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + index * 0.09 + 0.3);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now + index * 0.09);
+                osc.stop(now + index * 0.09 + 0.3);
+            });
+        }
+
+        // Gentle, Romantic Music Box Melody (C Major / A Minor Romance)
+        const romanticMelody = [
+            { note: 523.25, duration: 0.35 }, // C5
+            { note: 659.25, duration: 0.35 }, // E5
+            { note: 783.99, duration: 0.35 }, // G5
+            { note: 1046.50, duration: 0.60 },// C6
+            { note: 987.77, duration: 0.35 }, // B5
+            { note: 783.99, duration: 0.35 }, // G5
+            { note: 880.00, duration: 0.35 }, // A5
+            { note: 659.25, duration: 0.60 }, // E5
+            { note: 698.46, duration: 0.35 }, // F5
+            { note: 880.00, duration: 0.35 }, // A5
+            { note: 1046.50, duration: 0.35 },// C6
+            { note: 987.77, duration: 0.60 }  // B5
+        ];
+
+        let noteIndex = 0;
+        function playNextBGMNote() {
+            if (!isMusicPlaying) return;
+            initAudio();
+
+            const current = romanticMelody[noteIndex];
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+
+            osc.type = 'sine'; // Soft sine wave for music-box feel
+            osc.frequency.setValueAtTime(current.note, audioCtx.currentTime);
+            
+            // Gentle attack and decay for a sweet music box effect
+            gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+            gain.gain.linearRampToValueAtTime(0.05, audioCtx.currentTime + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + current.duration);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            osc.start();
+            osc.stop(audioCtx.currentTime + current.duration);
+
+            noteIndex = (noteIndex + 1) % romanticMelody.length;
+            bgmTimer = setTimeout(playNextBGMNote, current.duration * 1000 + 80);
+        }
+
+        function toggleMusic() {
+            initAudio();
+            isMusicPlaying = !isMusicPlaying;
+            const btn = document.getElementById('musicToggle');
+            if (isMusicPlaying) {
+                btn.innerText = "🎵 BGM: ON";
+                playNextBGMNote();
+            } else {
+                btn.innerText = "🎵 BGM: OFF";
+                clearTimeout(bgmTimer);
+            }
+        }
+
+        // --- Floating Pixel Cats & Pastel Balloons Canvas ---
+        const canvas = document.getElementById('pixel-canvas');
+        const ctx = canvas.getContext('2d');
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        const catMatrix = [
+            [0,1,0,0,0,0,1,0],
+            [1,1,1,0,0,1,1,1],
+            [1,1,1,1,1,1,1,1],
+            [1,0,1,1,1,1,0,1],
+            [1,1,1,1,1,1,1,1],
+            [0,1,1,1,1,1,1,0],
+            [0,1,0,1,1,0,1,0],
+            [1,0,0,0,0,0,0,1]
+        ];
+
+        class PixelCat {
+            constructor() {
+                this.reset();
+                this.y = Math.random() * canvas.height;
+            }
+
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = canvas.height + 30;
+                this.speed = 0.5 + Math.random() * 1.0;
+                this.pixelSize = 3;
+                this.color = ['#ffc6ff', '#bdb2ff', '#a0c4ff', '#e7c6ff'][Math.floor(Math.random() * 4)];
+                this.opacity = 0.4 + Math.random() * 0.4;
+            }
+
+            update() {
+                this.y -= this.speed;
+                if (this.y < -30) this.reset();
+            }
+
+            draw() {
+                ctx.fillStyle = this.color;
+                ctx.globalAlpha = this.opacity;
+                for (let r = 0; r < catMatrix.length; r++) {
+                    for (let c = 0; c < catMatrix[r].length; c++) {
+                        if (catMatrix[r][c] === 1) {
+                            ctx.fillRect(
+                                Math.floor(this.x + c * this.pixelSize),
+                                Math.floor(this.y + r * this.pixelSize),
+                                this.pixelSize,
+                                this.pixelSize
+                            );
+                        }
+                    }
+                }
+                ctx.globalAlpha = 1.0;
+            }
+        }
+
+        class PixelBalloon {
+            constructor() {
+                this.reset();
+                this.y = Math.random() * canvas.height;
+            }
+
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = canvas.height + 40;
+                this.speed = 0.8 + Math.random() * 0.8;
+                this.color = ['#ffc6ff', '#bdb2ff', '#a0c4ff', '#caffbf', '#ffd6a5'][Math.floor(Math.random() * 5)];
+                this.size = 12 + Math.floor(Math.random() * 6);
+            }
+
+            update() {
+                this.y -= this.speed;
+                if (this.y < -50) this.reset();
+            }
+
+            draw() {
+                ctx.fillStyle = this.color;
+                ctx.fillRect(Math.floor(this.x), Math.floor(this.y), this.size, Math.floor(this.size * 1.3));
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(Math.floor(this.x + this.size / 2), Math.floor(this.y + this.size * 1.3), 2, 10);
+            }
+        }
+
+        const cats = Array.from({ length: 25 }, () => new PixelCat());
+        const balloons = Array.from({ length: 15 }, () => new PixelBalloon());
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            cats.forEach(cat => {
+                cat.update();
+                cat.draw();
+            });
+            balloons.forEach(b => {
+                b.update();
+                b.draw();
+            });
+            requestAnimationFrame(animate);
+        }
+        animate();
+
+        // --- Pixel Confetti Logic ---
+        const confettiCanvas = document.getElementById('confetti-canvas');
+        const cCtx = confettiCanvas.getContext('2d');
+        let confettiParticles = [];
+        let confettiActive = false;
+
+        function resizeConfetti() {
+            confettiCanvas.width = window.innerWidth;
+            confettiCanvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeConfetti);
+        resizeConfetti();
+
+        class Confetti {
+            constructor() {
+                this.x = Math.random() * confettiCanvas.width;
+                this.y = -20;
+                this.size = Math.random() * 8 + 4;
+                this.speedY = Math.random() * 3 + 2;
+                this.speedX = (Math.random() - 0.5) * 2;
+                this.color = ['#ffc6ff', '#bdb2ff', '#a0c4ff', '#caffbf', '#ffd6a5', '#fffffc'][Math.floor(Math.random() * 6)];
+            }
+
+            update() {
+                this.y += this.speedY;
+                this.x += this.speedX;
+            }
+
+            draw() {
+                cCtx.fillStyle = this.color;
+                cCtx.fillRect(Math.floor(this.x), Math.floor(this.y), this.size, this.size);
+            }
+        }
+
+        function triggerConfetti() {
+            confettiActive = true;
+            for (let i = 0; i < 100; i++) {
+                setTimeout(() => {
+                    confettiParticles.push(new Confetti());
+                }, i * 30);
+            }
+            animateConfetti();
+        }
+
+        function animateConfetti() {
+            if (!confettiActive) return;
+            cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+            confettiParticles.forEach((p, index) => {
+                p.update();
+                p.draw();
+                if (p.y > confettiCanvas.height) {
+                    confettiParticles.splice(index, 1);
+                }
+            });
+            if (confettiParticles.length > 0) {
+                requestAnimationFrame(animateConfetti);
+            }
+        }
+
+        // --- Logic & Data ---
+        let giftsOpened = new Set();
+
+        const giftData = {
+            1: {
+                img: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 10 10' shape-rendering='crispEdges'><path d='M4 1h2v1H4zM3 2h4v1H3zM2 3h6v2H2zM3 5h4v1H3zM4 6h2v1H4zM4 7h1v2H4zM5 7h1v1H5z' fill='%23ffc6ff'/><path d='M3 7h1v1H3z' fill='%23caffbf'/></svg>",
+                text: "Roses are red, violets are blue, you make my heart go woo!"
+            },
+            2: {
+                img: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 10 10' shape-rendering='crispEdges'><path d='M2 2h6v6H2z' fill='%23bdb2ff'/><path d='M3 3h1v1H3zM5 3h1v1H5zM7 3h1v1H7zM3 5h1v1H3zM5 5h1v1H5zM7 5h1v1H7z' fill='%23702670'/><path d='M2 7h6v1H2z' fill='%23ffc6ff'/></svg>",
+                text: "Chocolate for the sweetest girl"
+            },
+            3: {
+                img: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 10 10' shape-rendering='crispEdges'><path d='M4 1h1v1H4z' fill='%23ffd6a5'/><path d='M4 2h1v1H4z' fill='%23ffc6ff'/><path d='M2 3h5v1H2z' fill='%23ffffff'/><path d='M1 4h7v4H1z' fill='%23a0c4ff'/><path d='M1 6h7v1H1z' fill='%23bdb2ff'/></svg>",
+                text: "Cake for u :>"
+            }
+        };
+
+        function goToStep(stepNumber) {
+            playClickSound();
+            document.querySelectorAll('.card > div').forEach(div => div.classList.add('hidden'));
+            const target = document.getElementById(`step-${stepNumber}`);
+            if (target) {
+                target.classList.remove('hidden');
+            }
+
+            if (stepNumber === 3) {
+                triggerConfetti();
+            }
+        }
+
+        function submitName() {
+            const input = document.getElementById('nameInput');
+            const herName = input.value.trim();
+            if (herName !== "") {
+                document.getElementById('greetingHeader').innerText = `Happy Girlfriend's Day, ${herName}! 🐾🎈`;
+            }
+            goToStep(2);
+        }
+
+        function openGift(id) {
+            const gift = giftData[id];
+            if (!gift) return;
+
+            playGiftSound();
+
+            const giftImg = document.getElementById('giftImage');
+            const giftText = document.getElementById('giftText');
+
+            giftImg.src = gift.img;
+            giftImg.classList.remove('hidden');
+            giftText.innerText = gift.text;
+
+            const btn = document.getElementById(`btn-${id}`);
+            if (btn) {
+                btn.classList.add('opened');
+            }
+
+            giftsOpened.add(id);
+
+            if (giftsOpened.size === 3) {
+                setTimeout(() => {
+                    playPowerUpSound();
+                    document.getElementById('finalNextBtn').classList.remove('hidden');
+                }, 200);
+            }
+        }
+    </script>
+</body>
+  </html>
+  
